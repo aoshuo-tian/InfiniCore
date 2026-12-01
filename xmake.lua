@@ -318,6 +318,9 @@ if has_config("ninetoothed-hygon-mha-large") then
         raise("ninetoothed-hygon-mha-large requires --ninetoothed=y --hygon-dcu=y")
     end
     add_defines("ENABLE_NINETOOTHED_HYGON_MHA_LARGE", "ENABLE_NINETOOTHED_HYGON_MHA_PROFILES", "ENABLE_NINETOOTHED_FLASH_ATTENTION")
+    if (get_config("hygon-arch") or "gfx936") == "gfx936" then
+        add_defines("ENABLE_NINETOOTHED_HYGON_H3_QFULLLATE")
+    end
 end
 
 option("ninetoothed-hygon-mha-inner32")

@@ -170,6 +170,13 @@ target("infiniop-hygon")
         add_linkdirs(path.join(dtk_root, "lib"),
                      path.join(dtk_root, "hip", "lib"), {public = true})
         add_links("amdhip64", {public = true})
+        if has_config("ninetoothed-hygon-mha-large") and (get_config("hygon-arch") or "gfx936") == "gfx936" then
+            add_includedirs("../src/infiniop/ops/flash_attention/ninetoothed/qfulllate")
+            add_files("../src/infiniop/ops/flash_attention/ninetoothed/qfulllate/*.cpp", {
+                defines = {"__HIP_PLATFORM_AMD__"},
+                cxxflags = {"-Wno-error=deprecated-declarations", "-Wno-error=unused-variable"}
+            })
+        end
     end
 target_end()
 

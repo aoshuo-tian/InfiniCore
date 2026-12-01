@@ -3,6 +3,9 @@
 #include "h3_large_d128_f16_large.h"
 #include "h3_large_d128_bf16_medium.h"
 #include "h3_large_d128_bf16_large.h"
+#ifdef ENABLE_NINETOOTHED_HYGON_H3_QFULLLATE
+#include "h3_qfulllate_dispatch.h"
+#endif
 #ifdef ENABLE_NINETOOTHED_HYGON_MHA_INNER32
 #include "h3_flash_attention_inner32.h"
 #endif
@@ -23,6 +26,17 @@ NineToothedResult launch_h3_attention_large(NineToothedStream stream, NineToothe
 #endif
 #ifdef H3_LARGE_TEST_COUNTER
     if (wide) ++wide_calls; else ++medium_calls;
+#endif
+#ifdef ENABLE_NINETOOTHED_HYGON_H3_QFULLLATE
+    if (dim == 128 && dtype == INFINI_DTYPE_BF16
+        && h3_qfulllate_eligible(query, key, value, total_kv_length, output)) {
+        uint64_t mask_shape[] = {1, 1, 1, 1};
+        int64_t mask_strides[] = {16, 16, 16, 1};
+        NineToothedTensor unused_mask = {0, mask_shape, mask_strides};
+        return launch_h3_large_d128_bf16_m64n16w4i32_qfulllate(stream, query, key,
+            value, total_kv_length, unused_mask, is_causal, scale, output,
+            with_attn_mask, causal_variant);
+    }
 #endif
 #ifdef ENABLE_NINETOOTHED_HYGON_MHA_INNER32
     if (h3_inner32_eligible(query, key, value, total_kv_length, output, dim, dtype)) {
